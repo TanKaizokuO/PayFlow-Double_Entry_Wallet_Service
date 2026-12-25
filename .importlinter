@@ -1,0 +1,41 @@
+[importlinter]
+root_package = payflow
+include_external_packages = True
+
+[importlinter:contract:routers]
+name = routers do not import models, repositories or SQLAlchemy
+type = forbidden
+source_modules =
+    payflow.routers
+forbidden_modules =
+    payflow.models
+    payflow.repositories
+    sqlalchemy
+allow_indirect_imports = True
+
+[importlinter:contract:services]
+name = services do not import models
+type = forbidden
+source_modules =
+    payflow.services
+forbidden_modules =
+    payflow.models
+allow_indirect_imports = True
+
+[importlinter:contract:core]
+name = core does not import the other layers
+type = forbidden
+source_modules =
+    payflow.core
+forbidden_modules =
+    payflow.routers
+    payflow.services
+    payflow.repositories
+    payflow.models
+    payflow.schemas
+    payflow.middleware
+    payflow.workers
+allow_indirect_imports = True
+ignore_imports =
+    payflow.core.authz -> payflow.repositories.wallets
+    payflow.core.authz -> payflow.repositories.ledger

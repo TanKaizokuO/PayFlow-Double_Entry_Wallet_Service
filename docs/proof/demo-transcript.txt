@@ -1,0 +1,43 @@
+
+== Alice logs in, tops up and pays Bob (amounts in minor units, INR)
+   balance at the start         100000
+   balance after top-up 5000    105000
+   transfer 2500                posted  bce23473-1e60-4d76-9c03-47c4e3ad2fec
+   balance after transfer       102500
+   same request, same key       bce23473-1e60-4d76-9c03-47c4e3ad2fec
+   Idempotent-Replay            true
+   balance after retry          102500
+
+== Alice's ledger, newest first
+   transfer                          -2500  2026-12-25T10:23:00.205905Z
+   topup                             +5000  2026-12-25T10:23:00.161039Z
+   topup                           +100000  2026-12-25T10:22:35.562119Z
+
+== The admin reconciles the ledger
+   ok                           True
+   total_drift_minor            0
+   wallets checked              7
+
+== Verify the audit hash chain
+   ok                           True
+   rows checked                 14
+   first_break                  None
+
+== Rewrite one audit row behind the service's back
+   changed audit row, seq       13
+
+== Verify the chain again
+   ok                           False
+   rows checked                 13
+   first_break                  {'seq': 13, 'reason': 'hash_mismatch'}
+
+== Restore the row and verify
+   ok                           True
+   rows checked                 14
+   first_break                  None
+
+== Metrics
+   transfers_total{status="posted"} 2.0
+   ledger_drift_minor 0.0
+
+== Done in 1.7 s

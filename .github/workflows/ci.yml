@@ -1,0 +1,69 @@
+# Written for the portfolio and never run on GitHub; `make ci` runs the same steps locally.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: make lint fmt-check
+
+  types:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: make typecheck imports
+
+  drift:
+    needs: types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      # Compose, not service containers: it runs docker/postgres/init to create the two roles.
+      - run: make drift
+
+  unit:
+    needs: drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: make test
+
+  integration:
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: make test-int
+      - run: make test-concurrency
+      - name: Reconciliation assertion
+        run: uv run python -m payflow.cli reconcile
+        env:
+          PAYFLOW_DATABASE_URL: postgresql+asyncpg://payflow_app:payflow_app@127.0.0.1:54330/payflow_test
+      - run: make verify SEEDS="1 2 3"
+
+  build:
+    needs: integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t payflow:ci .
