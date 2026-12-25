@@ -6,7 +6,7 @@ with its idempotency answer, its outbox event and its audit row. The point of th
 it can check itself: invariants are enforced by the database, re-checked by a reconciliation query,
 and attacked by concurrency and crash tests.
 
-> **Status: working, load test not run yet.** The results below are from 25 December 2026 on one
+> **Status: working.** The results below are from 25 December 2026 on one
 > laptop. See [docs/build-log.md](docs/build-log.md) for what was run.
 
 ## How correctness is proven
@@ -111,14 +111,31 @@ once. The included consumer drops duplicates by event id.
 
 ## Load test
 
-**Not measured yet.** The k6 script is [loadtest/k6/wallet_history.js](loadtest/k6/wallet_history.js).
-The index change it is meant to measure, and how to measure before and after, are in
-[docs/proof/optimization.md](docs/proof/optimization.md).
+50 virtual users for 60 s on one laptop, 70% wallet history and 30% transfers, no failed requests:
+
+| Setup | History requests per second | History p50 | History p99 |
+|---|---|---|---|
+| One API process, old index | 214 | 181 ms | 348 ms |
+| One API process, new index | 230 | 162 ms | 349 ms |
+| Four API processes, old index | 550 | 69 ms | 196 ms |
+| Four API processes, new index | 823 | 35 ms | 139 ms |
+
+The new index made the query 30 times faster (12.3 to 0.41 ms), yet p99 only moved once the real
+limit, the single API process, was out of the way. `compose.yaml` still runs one process. All runs
+and query plans: [docs/proof/optimization.md](docs/proof/optimization.md).
 
 ## Rate limit benchmark
 
-**Not measured yet.** `uv run python scripts/bench_ratelimit.py` compares the three algorithms and
-writes `docs/proof/ratelimit-bench.md`.
+1,000 keys, 100 requests each, then bursty traffic over three windows, compared with an exact log:
+
+| Algorithm | p99 | Memory per key | Requests allowed against the exact count |
+|---|---|---|---|
+| Token bucket | 6.5 ms | 112 bytes | +38.1% |
+| Sliding log | 5.6 ms | 7,247 bytes | exact |
+| Sliding counter | 5.3 ms | 119 bytes | +1.5% |
+
+From `uv run python scripts/bench_ratelimit.py --window-s 10`; details in
+[docs/proof/ratelimit-bench.md](docs/proof/ratelimit-bench.md).
 
 ## Trade-offs
 
@@ -140,8 +157,9 @@ writes `docs/proof/ratelimit-bench.md`.
 
 ## Scale to 100x
 
-The PostgreSQL write path is expected to give out first; this is not measured. Likely steps, in
-order: shard the system wallet, split the audit chain, partition the ledger by month, shard by
+In the load test the single API process gave out first, so the first step is more API processes, with
+a connection pooler. After that the PostgreSQL write path is the expected limit; this is not
+measured. Likely steps, in order: shard the system wallet, split the audit chain, partition the ledger by month, shard by
 user, post asynchronously through a queue, and serve audit and reports from read replicas.
 
 ## What I'd do next

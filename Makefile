@@ -141,6 +141,7 @@ load-run:
 	status=0; $(COMPOSE) --profile load run --rm --no-deps --user "$$(id -u):$$(id -g)" k6 \
 		run --summary-export=/proof/k6-$(NAME).json /loadtest/k6/wallet_history.js \
 		>> docs/proof/k6-$(NAME).txt 2>&1 || status=$$?; \
+	$(RUN) python loadtest/strip_tokens.py docs/proof/k6-$(NAME).json || status=$$?; \
 	$(COMPOSE) up -d --wait --no-deps api; exit $$status
 
 # The CI workflow's steps, in order, stopping at the first failure.

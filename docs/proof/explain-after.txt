@@ -1,0 +1,19 @@
+ANALYZE
+                                                                                QUERY PLAN                                                                                 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.84..250.81 rows=51 width=237) (actual time=0.046..0.381 rows=51 loops=1)
+   Buffers: shared hit=242
+   ->  Nested Loop  (cost=0.84..29737.21 rows=6067 width=237) (actual time=0.045..0.379 rows=51 loops=1)
+         Buffers: shared hit=242
+         ->  Index Scan using ix_ledger_entries_wallet_created_id on ledger_entries e  (cost=0.42..13350.90 rows=6067 width=40) (actual time=0.022..0.082 rows=51 loops=1)
+               Index Cond: (wallet_id = '10ad0000-0000-4000-8000-000000000001'::uuid)
+               Buffers: shared hit=38
+         ->  Index Scan using pk_transactions on transactions t  (cost=0.42..2.70 rows=1 width=213) (actual time=0.006..0.006 rows=1 loops=51)
+               Index Cond: (id = e.transaction_id)
+               Buffers: shared hit=204
+ Planning:
+   Buffers: shared hit=222 read=1
+ Planning Time: 0.751 ms
+ Execution Time: 0.410 ms
+(14 rows)
+

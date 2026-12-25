@@ -24,4 +24,17 @@
   with seeds 1 to 5, image build, `make up`, `make smoke`, `make demo`.
 - Fixed on the way: lint and type errors, and one test that expected JSONB as text
   (`test_reconcile.py`). No fault was found in the ledger code.
-- Not run: load test, `docker compose --profile obs`, the CI workflow, coverage.
+- Not run in this step: load test, `docker compose --profile obs`, the CI workflow, coverage.
+
+## Load test, limiter benchmark, coverage and monitoring
+- Date: 2026-12-25, one laptop.
+- Load test: six runs of 60 s, 0 failed requests, reconcile ok afterwards. The index alone did not
+  improve p99; the single API process was the limit. Numbers in `docs/proof/optimization.md`.
+- Limiter benchmark: `docs/proof/ratelimit-bench.md`, with a 10 s window instead of the default 60 s.
+- Coverage of `payflow.services`: 91% (327 unit and integration tests), `docs/proof/coverage.txt`.
+- Monitoring profile: Prometheus scrapes `api` and `worker`; 5 of the 6 Grafana panels had data after
+  the demo, and the sixth, "Rate limit rejections", after a stream of failed logins.
+- Not run: the CI workflow on GitHub. Its steps passed one by one on the laptop, except the
+  `payflow:ci` image build (the same Dockerfile was built as `payflow:dev`).
+- Fixed on the way: k6 wrote the demo users' login tokens into its summary files. The secret scan
+  stopped the commit; `loadtest/strip_tokens.py` now removes them after each run.

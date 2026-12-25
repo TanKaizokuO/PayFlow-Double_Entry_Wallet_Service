@@ -1,0 +1,33 @@
+ANALYZE
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=4755.73..4898.33 rows=51 width=236) (actual time=8.249..12.194 rows=51 loops=1)
+   Buffers: shared hit=3085
+   ->  Nested Loop  (cost=4755.73..21565.75 rows=6012 width=236) (actual time=8.248..12.190 rows=51 loops=1)
+         Buffers: shared hit=3085
+         ->  Gather Merge  (cost=4755.31..5455.50 rows=6012 width=40) (actual time=8.194..11.893 rows=51 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=2881
+               ->  Sort  (cost=3755.28..3761.55 rows=2505 width=40) (actual time=1.473..1.474 rows=17 loops=3)
+                     Sort Key: e.created_at DESC, e.id DESC
+                     Sort Method: quicksort  Memory: 565kB
+                     Buffers: shared hit=2881
+                     Worker 0:  Sort Method: quicksort  Memory: 25kB
+                     Worker 1:  Sort Method: quicksort  Memory: 25kB
+                     ->  Parallel Bitmap Heap Scan on ledger_entries e  (cost=71.02..3613.87 rows=2505 width=40) (actual time=0.245..1.170 rows=1987 loops=3)
+                           Recheck Cond: (wallet_id = '10ad0000-0000-4000-8000-000000000001'::uuid)
+                           Heap Blocks: exact=2843
+                           Buffers: shared hit=2851
+                           ->  Bitmap Index Scan on ix_ledger_entries_wallet_id  (cost=0.00..69.51 rows=6012 width=0) (actual time=0.472..0.473 rows=5961 loops=1)
+                                 Index Cond: (wallet_id = '10ad0000-0000-4000-8000-000000000001'::uuid)
+                                 Buffers: shared hit=8
+         ->  Index Scan using pk_transactions on transactions t  (cost=0.42..2.68 rows=1 width=212) (actual time=0.005..0.005 rows=1 loops=51)
+               Index Cond: (id = e.transaction_id)
+               Buffers: shared hit=204
+ Planning:
+   Buffers: shared hit=190 read=1
+ Planning Time: 0.659 ms
+ Execution Time: 12.291 ms
+(28 rows)
+

@@ -1,0 +1,70 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/tankaizokuo/Code/projects/Project_Bucket_list/PayFlow
+configfile: pyproject.toml
+plugins: timeout-2.4.0, asyncio-1.5.0, cov-7.1.0, anyio-4.16.0, hypothesis-6.179.0
+timeout: 120.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=session
+collected 327 items
+
+tests/unit/test_architecture.py ..                                       [  0%]
+tests/unit/test_audit_hash.py ...........                                [  3%]
+tests/unit/test_authz.py ...............                                 [  8%]
+tests/unit/test_config.py .........                                      [ 11%]
+tests/unit/test_cursor.py .......................                        [ 18%]
+tests/unit/test_errors.py .......                                        [ 20%]
+tests/unit/test_faults.py ................                               [ 25%]
+tests/unit/test_idempotency_hash.py ..                                   [ 25%]
+tests/unit/test_load_seed.py ..                                          [ 26%]
+tests/unit/test_money.py ...........                                     [ 29%]
+tests/unit/test_observability.py .                                       [ 30%]
+tests/unit/test_ratelimit_helpers.py ..............                      [ 34%]
+tests/unit/test_redaction.py ...                                         [ 35%]
+tests/unit/test_security.py ......                                       [ 37%]
+tests/unit/test_smoke.py .                                               [ 37%]
+tests/unit/test_transaction_state.py ............................        [ 46%]
+tests/unit/test_tx_retry.py .....                                        [ 47%]
+tests/unit/test_worker_runner.py ...                                     [ 48%]
+tests/integration/test_audit.py ...................                      [ 54%]
+tests/integration/test_auth.py ............                              [ 58%]
+tests/integration/test_db_invariants.py .........................        [ 65%]
+tests/integration/test_health.py ....                                    [ 66%]
+tests/integration/test_idempotency.py ......................             [ 73%]
+tests/integration/test_metrics.py ....                                   [ 74%]
+tests/integration/test_outbox.py ......                                  [ 76%]
+tests/integration/test_pagination.py ........                            [ 79%]
+tests/integration/test_ratelimit.py .............                        [ 83%]
+tests/integration/test_reconcile.py ..............                       [ 87%]
+tests/integration/test_reversals.py ........                             [ 89%]
+tests/integration/test_sliding.py ....                                   [ 91%]
+tests/integration/test_transfers.py ..................                   [ 96%]
+tests/integration/test_wallets.py .......                                [ 98%]
+tests/integration/test_worker.py ....                                    [100%]
+
+=============================== warnings summary ===============================
+tests/integration/test_audit.py::test_empty_log_is_valid
+  /home/tankaizokuo/Code/projects/Project_Bucket_list/PayFlow/.venv/lib/python3.12/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.12-final-0 _______________
+
+Name                                        Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------------------------
+src/payflow/services/__init__.py                0      0      0      0   100%
+src/payflow/services/audit.py                  93      5     22      0    92%   63-67
+src/payflow/services/auth.py                  159     23     30      3    84%   94-101, 126-128, 145-147, 154-155, 209-210, 221, 227, 256, 259-260
+src/payflow/services/idempotency.py           141      9     36      4    93%   124, 134, 144, 205-206, 231, 238-241, 291->288
+src/payflow/services/ledger.py                213      7     40      6    95%   106, 288, 299, 493, 508-509, 511
+src/payflow/services/outbox.py                 53      1      6      2    95%   39, 91->70
+src/payflow/services/ratelimit_policy.py       88     15     16      3    81%   74, 88, 111-118, 126-127, 143, 149-151
+src/payflow/services/reconciliation.py         44      0      2      0   100%
+src/payflow/services/side_effects.py           20      0      2      0   100%
+src/payflow/services/transaction_state.py      11      0      4      0   100%
+src/payflow/services/wallets.py                36      0      8      1    98%   32->34
+---------------------------------------------------------------------------------------
+TOTAL                                         858     60    166     19    91%
+================== 327 passed, 1 warning in 122.86s (0:02:02) ==================
