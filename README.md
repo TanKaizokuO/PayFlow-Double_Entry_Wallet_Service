@@ -182,3 +182,5 @@ on every push; `make ci` runs the same steps locally. Tests use the compose Post
 ## License
 
 [Apache-2.0](LICENSE).
+
+More of my projects: [github.com/TanKaizokuO](https://github.com/TanKaizokuO)
