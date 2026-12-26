@@ -176,5 +176,9 @@ The plan, the invariants and the design decisions are recorded there and in
 ## Development
 
 `make check` (lint, format, types, layers, unit tests), `make test-int`, `make test-concurrency`,
-`make drift`, `make coverage`, `make ci`. The GitHub workflow in `.github/workflows/ci.yml` has
-not been run; `make ci` runs the same steps locally. Tests use the compose PostgreSQL and Redis.
+`make drift`, `make coverage`, `make ci`. The GitHub workflow in `.github/workflows/ci.yml` runs
+on every push; `make ci` runs the same steps locally. Tests use the compose PostgreSQL and Redis.
+
+## License
+
+[Apache-2.0](LICENSE).
