@@ -169,9 +169,13 @@ partitioning, distributed tracing, read replicas and a live instance.
 
 ## How AI tools were used
 
-The code, tests and documents were written by Claude agents from [BUILD_PLAN.md](BUILD_PLAN.md).
-The plan, the invariants and the design decisions are recorded there and in
-[docs/decisions.md](docs/decisions.md). None of the code is claimed as hand-written.
+I wrote the [project spec](PayFlow_Project_Spec.md) and guided Claude through the build. The spec sets
+the core design: balances derived from an append-only double-entry ledger, money stored as integer
+minor units, and a reconciliation job that checks the result.
+
+Claude agents wrote the code, tests and documents from that spec and [BUILD_PLAN.md](BUILD_PLAN.md).
+The design decisions are recorded in [docs/decisions.md](docs/decisions.md). None of the code is
+claimed as hand-written.
 
 ## Development
 
